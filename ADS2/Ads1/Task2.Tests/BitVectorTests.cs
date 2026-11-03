@@ -57,6 +57,8 @@ public class BitVectorTests
         // third block
         v.Rank1(64).ShouldBe(33);
         v.Rank1(95).ShouldBe(48);
+        
+        v.Rank1(v.Length-1).ShouldBe(48);
     }
     
     [Test]
@@ -97,6 +99,27 @@ public class BitVectorTests
         v.Rank1(0).ShouldBe(0);
         v.Rank1(1).ShouldBe(1);
         v.Rank1(63).ShouldBe(63);
+    }
+
+
+    [Test]
+    public void Select()
+    {
+        var v = new BitVector([0xff, 0xff]);
+        
+        v.Select1(1).ShouldBe(1);
+        v.Select1(2).ShouldBe(2);
+        v.Select1(3).ShouldBe(3);
+        v.Select1(4).ShouldBe(4);
+        v.Select1(5).ShouldBe(5);
+        
+        v.Select1(9).ShouldBe(33);
+        v.Select1(10).ShouldBe(34);
+        v.Select1(11).ShouldBe(35);
+        v.Select1(12).ShouldBe(36);
+        
+        v.Select1(0).ShouldBe(-1); // not found
+        v.Select1(32).ShouldBe(-1); // not found
     }
     
     
