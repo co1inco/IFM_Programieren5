@@ -51,8 +51,8 @@ public partial class BezierViewModel : ObservableObject
         get;
         set
         {
-            if (value < 0) value = 0;
-            if (value > 1) value = 1;
+            // if (value < 0) value = 0;
+            // if (value > 1) value = 1;
             if (SetProperty(ref field, value))
             {
                 UpdatePoints();
@@ -154,7 +154,7 @@ public partial class BezierViewModel : ObservableObject
             var a = prevPoints[i];
             var b = prevPoints[i + 1];
             
-            // average points
+            // deCasteljau: Calculate in-between point based on the curve parameter (weight)  
             var point = (prevPoints[i] * CurveParameter + prevPoints[i + 1] * (1 - CurveParameter)).ToPoint();
             points[i].Position = point;
         }
