@@ -20,6 +20,9 @@ public record Point2D(float X, float Y)
     public static Point2D operator- (Point2D a, Vector2D b) => new Point2D(a.X - b.X, a.Y - b.Y);
     public static Point2D operator* (Point2D a, Vector2D b) => new Point2D(a.X * b.X, a.Y * b.Y);
     public static Point2D operator/ (Point2D a, Vector2D b) => new Point2D(a.X / b.X, a.Y / b.Y);
+    
+    public static Point2DMath operator* (Point2D a, float b) => new Point2DMath(a.X * b, a.Y * b, a.E * b);
+    public static Point2DMath operator/ (Point2D a, float b) => new Point2DMath(a.X / b, a.Y / b, a.E / b);
 }
 
 public record Point2DMath(float X, float Y, float E)

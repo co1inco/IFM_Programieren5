@@ -1,12 +1,17 @@
 ﻿using System.Windows.Media;
 using Cagd.Helper;
 using CommunityToolkit.Mvvm.ComponentModel;
+using System.Linq;
 
 namespace Cagd;
 
 public partial class BezierViewModel : ObservableObject
 {
     private PolygonTrain? _polygonTrain;
+    
+    /// <summary>
+    /// List of all deCasteljau points for the current curve parameter
+    /// </summary>
     private readonly List<DrawablePoint> _points = new();
     private readonly DrawableCollection _pointCollection = new();
     private readonly List<DrawableLine> _lines = new();
@@ -53,7 +58,7 @@ public partial class BezierViewModel : ObservableObject
                 UpdatePoints();
             }
         }
-    }
+    } = 0.5f;
 
     public Brush Color
     {
@@ -130,20 +135,46 @@ public partial class BezierViewModel : ObservableObject
 
     private void UpdatePoints()
     {
-        // TODO: Update existing instances instead of redrawing 
-        RebuildDrawables();
-        // if (_polygonTrain is null || _polygonTrain.Count < 2)
-        //     return;
-        //
-        // for (int i = 0; i < _polygonTrain.Count - 1; i++)
-        // {
-        //     if (_points.ElementAtOrDefault(i) is not { } d)
-        //         continue;
-        //     
-        //     var point = (_polygonTrain[i].ToVector() * CurveParameter + _polygonTrain[i + 1].ToVector() * (1-CurveParameter)).ToPoint();
-        //     d.Position = point;
-        // }
+        if (_polygonTrain is null || _polygonTrain.Count < 2)
+            return;
+        
+        UpdatePoints(_polygonTrain.Vertices.ToArray(), _points.ToArray(), _lines.ToArray());
     }
-    
+
+    private void UpdatePoints(Point2D[] prevPoints, DrawablePoint[] points, Span<DrawableLine> lines)
+    {
+        // between each point there is a control point -> reducing the number of points by 1
+        var controlPointCount = prevPoints.Length - 1;
+        
+        for (int i = 0; i < controlPointCount; i++)
+        {
+            if (_points.ElementAtOrDefault(i) is not { } d)
+                continue;
+
+            var a = prevPoints[i];
+            var b = prevPoints[i + 1];
+            
+            // average points
+            var point = (prevPoints[i] * CurveParameter + prevPoints[i + 1] * (1 - CurveParameter)).ToPoint();
+            points[i].Position = point;
+        }
+
+        for (int i = 0; i < controlPointCount - 1; i++)
+        {
+            lines[i].P1 = points[i].Position;
+            lines[i].P2 = points[i + 1].Position;
+        }
+
+        if (controlPointCount > 1)
+        {
+            UpdatePoints(
+                points
+                    .Take(controlPointCount)
+                    .Select(x => x.Position)
+                    .ToArray(),
+                points.Skip(controlPointCount).ToArray(), 
+                lines[(controlPointCount - 1)..]);
+        }
+    }
     
 }
