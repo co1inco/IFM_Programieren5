@@ -17,6 +17,9 @@ public partial class BezierViewModel : ObservableObject
     private readonly List<DrawableLine> _lines = new();
     private readonly DrawableCollection _lineCollection = new();
 
+    private readonly DrawableCollection _curve = new();
+    
+    
     public BezierViewModel()
     {
         // DrawableCollection.Drawables.Add(_pointCollection);
@@ -36,11 +39,14 @@ public partial class BezierViewModel : ObservableObject
                         DrawableCollection.Drawables.Add(_lineCollection);
                     if (!DrawableCollection.Drawables.Contains(_pointCollection))
                         DrawableCollection.Drawables.Add(_pointCollection);
+                    if (!DrawableCollection.Drawables.Contains(_curve))
+                        DrawableCollection.Drawables.Add(_curve);
                 }
                 else
                 {
                     DrawableCollection.Drawables.Remove(_pointCollection);
                     DrawableCollection.Drawables.Remove(_lineCollection);
+                    DrawableCollection.Drawables.Remove(_curve);
                 }
             }
         }
@@ -96,6 +102,23 @@ public partial class BezierViewModel : ObservableObject
         {
             p.Color = Brushes.Yellow;
             p.Radius = 0.6f;
+        }
+
+
+        float min = -1.0f;
+        float max = 2.0f;
+        int sampleResolution = 100;
+        _curve.Drawables.Clear();
+
+        var points = _polygonTrain.Vertices.ToArray();
+        var step = (max - min) / sampleResolution;
+        var previousPoint = SampleBezierPoint(points, min);
+        for (float t = min + step; t <= max; t += step)
+        {
+            var point = SampleBezierPoint(points, t);
+            var drawable = new DrawableLine(previousPoint, point) { Color = Brushes.Blue };
+            _curve.Drawables.Add(drawable);
+            previousPoint = point;
         }
     }
 
@@ -175,6 +198,22 @@ public partial class BezierViewModel : ObservableObject
                 points.Skip(controlPointCount).ToArray(), 
                 lines[(controlPointCount - 1)..]);
         }
+    }
+
+
+    private Point2D SampleBezierPoint(Point2D[] points, float curveParameter)
+    {
+        if (points.Length == 0) return new Point2D(0, 0);
+
+        while (points.Length > 1)
+        {
+            points = points
+                .Offset()
+                .Select(x => (x.Item1 * curveParameter + x.Item2 * (1 - curveParameter)).ToPoint())
+                .ToArray();
+        }
+        
+        return points[0];
     }
     
 }
