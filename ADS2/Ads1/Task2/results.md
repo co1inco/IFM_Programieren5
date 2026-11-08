@@ -2,19 +2,20 @@
 
 # BitVector 1
 
-| Method            | Mean      | Error     | StdDev    | Allocated |
-|------------------ |----------:|----------:|----------:|----------:|
-| AccessFirst_Large | 0.6502 ns | 0.0342 ns | 0.0320 ns |         - |
-| AccessLast_Large  | 0.9181 ns | 0.0373 ns | 0.0349 ns |         - |
-| AccessFirst_Small | 0.6874 ns | 0.0329 ns | 0.0308 ns |         - |
-| AccessLast_Small  | 0.9440 ns | 0.0452 ns | 0.0484 ns |         - |
-| RankFirst_Large   | 0.9211 ns | 0.0438 ns | 0.0410 ns |         - |
-| RankLast_Large    | 1.5424 ns | 0.0550 ns | 0.0565 ns |         - |
-| RankFirst_Small   | 1.0259 ns | 0.0477 ns | 0.0743 ns |         - |
-| RankLast_Small    | 1.5267 ns | 0.0487 ns | 0.0432 ns |         - |
-| SelectFirst_Large | 49.1388 ns | 0.9269 ns | 0.8670 ns |         - |
-| SelectLast_Large  | 38.4953 ns | 0.7474 ns | 0.7340 ns |         - |
-| SelectMid_Large   | 40.9695 ns | 0.8437 ns | 0.9028 ns |         - |
-| SelectFirst_Small | 26.5015 ns | 0.5522 ns | 0.6574 ns |         - |
-| SelectLast_Small  | 11.3190 ns | 0.1240 ns | 0.1035 ns |         - |
-| SelectLast_Half   |  5.3302 ns | 0.0914 ns | 0.0811 ns |         - |
+| Method  | Size    | Mean      | Error      | StdDev    | Allocated |
+|-------- |-------- |----------:|-----------:|----------:|----------:|
+| Access  | 100     |  1.374 ns |  0.7629 ns | 0.0418 ns |         - |
+| Rank1   | 100     |  2.029 ns |  1.1609 ns | 0.0636 ns |         - |
+| Select1 | 100     | 31.833 ns |  0.5387 ns | 0.0295 ns |         - |
+| Access  | 1000    |  1.308 ns |  1.4623 ns | 0.0802 ns |         - |
+| Rank1   | 1000    |  1.902 ns |  1.5651 ns | 0.0858 ns |         - |
+| Select1 | 1000    | 32.417 ns | 15.8481 ns | 0.8687 ns |         - |
+| Access  | 10000   |  1.164 ns |  0.4653 ns | 0.0255 ns |         - |
+| Rank1   | 10000   |  1.936 ns |  1.3027 ns | 0.0714 ns |         - |
+| Select1 | 10000   | 41.835 ns | 37.7332 ns | 2.0683 ns |         - |
+| Access  | 100000  |  1.211 ns |  1.1628 ns | 0.0637 ns |         - |
+| Rank1   | 100000  |  1.885 ns |  0.5726 ns | 0.0314 ns |         - |
+| Select1 | 100000  | 54.300 ns |  9.4064 ns | 0.5156 ns |         - |
+| Access  | 1000000 |  1.220 ns |  1.6662 ns | 0.0913 ns |         - |
+| Rank1   | 1000000 |  1.848 ns |  1.4091 ns | 0.0772 ns |         - |
+| Select1 | 1000000 | 46.569 ns |  3.6410 ns | 0.1996 ns |         - |
