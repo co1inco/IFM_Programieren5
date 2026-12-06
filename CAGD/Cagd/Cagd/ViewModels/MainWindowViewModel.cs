@@ -138,7 +138,7 @@ public partial class MainWindowViewModel : ObservableObject, IRecipient<SplitCur
     }
 
     [RelayCommand]
-    public void CenterObject(BezierPolygonViewModel? viewModel)
+    public void CenterObject(BezierPolygonViewModel? viewModel = null)
     {
         if ((viewModel ?? SelectedPolygon) is not { } p) 
             return;

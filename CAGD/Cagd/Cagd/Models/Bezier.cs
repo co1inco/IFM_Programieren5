@@ -17,7 +17,7 @@ public static class Bezier
         {
             points = points
                 .Offset()
-                .Select(x => (x.Item1 * curveParameter + x.Item2 * (1 - curveParameter)).ToPoint())
+                .Select(x => (x.Item1 * (1 - curveParameter) + x.Item2 * (curveParameter)).ToPoint())
                 .ToArray();
         }
         
@@ -37,7 +37,7 @@ public static class Bezier
         {
             points = points
                 .Offset()
-                .Select(x => (x.Item1 * parameter + x.Item2 * (1 - parameter)).ToPoint())
+                .Select(x => (x.Item1 * (1 - parameter) + x.Item2 * (parameter)).ToPoint())
                 .ToArray();
         }
 
@@ -53,7 +53,7 @@ public static class Bezier
         {
             points = points
                 .Offset()
-                .Select(x => (x.Item1 * parameter + x.Item2 * (1 - parameter)).ToPoint())
+                .Select(x => (x.Item1 * (1 - parameter) + x.Item2 * (parameter)).ToPoint())
                 .ToArray();
         }
 
@@ -85,7 +85,7 @@ public static class Bezier
         var blossomPoints = points.BlossomParameterCount();
         Span<float> parameters = stackalloc float[blossomPoints];
         
-        for (int i = 0; i < points.Count - 1; i++)
+        for (int i = 0; i < points.Count; i++)
         {
             // fill parameters for each point.
             // first point will only have a
@@ -94,7 +94,7 @@ public static class Bezier
             // Note: initialize parameters with only a and replace one with b each loop. Do not replace on first loop
             for (int j = 0; j < blossomPoints; j++)
             {
-                parameters[j] = i < j ? b : a;
+                parameters[j] = i > j ? b : a;
             }
         
             slicePoints[i] =  BlossomPoint(points, parameters);

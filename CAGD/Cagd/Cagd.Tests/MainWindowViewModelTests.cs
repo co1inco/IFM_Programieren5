@@ -80,7 +80,7 @@ public class MainWindowViewModelTests
     public void CenterObject_CentersPolygonTrainInViewport()
     {
         var vm = new MainWindowViewModel();
-        vm.PolygonTrain.SetPoints([
+        vm.Polygons[0].PolygonTrain.SetPoints([
             new Point2D(10, 20),
             new Point2D(20, 20),
             new Point2D(20, 10),
