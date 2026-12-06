@@ -5,7 +5,7 @@ using System.Linq;
 
 namespace Cagd;
 
-public partial class BezierViewModel : ObservableObject
+public partial class BezierViewModel : ObservableObject, IBezierViewModel
 {
     private PolygonTrain? _polygonTrain;
     
@@ -80,7 +80,7 @@ public partial class BezierViewModel : ObservableObject
     public DrawableCollection DrawableCollection { get; } = new();
 
 
-    public void LoadPolygonTrain(PolygonTrain polygonTrain)
+    public void FromPolygonTrain(PolygonTrain polygonTrain)
     {
         _polygonTrain = polygonTrain;
         RebuildDrawables();

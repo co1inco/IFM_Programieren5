@@ -4,6 +4,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
+using Cagd.ViewModels;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -17,10 +18,13 @@ public partial class MainWindowViewModel : ObservableObject
 
     public MainWindowViewModel()
     {
-        PolygonTrain = new PolygonTrainViewModel();
-        BezierViewModel = new();
-        PolygonTrain.OnTrainChanged += (sender, train) => BezierViewModel.LoadPolygonTrain(train); 
-
+        
+        Polygons =
+        [
+            new BezierPolygonViewModel()
+        ];
+        Polygons.CollectionChanged += Polygons_CollectionChanged;
+        
         // Initialize origin marker and drawables
         RebuildAllDrawables();
     }
@@ -43,71 +47,78 @@ public partial class MainWindowViewModel : ObservableObject
         set => SetProperty(ref _canvasScale, value);
     }
 
-    public PolygonTrainViewModel PolygonTrain { get; }
+    // public PolygonTrainViewModel PolygonTrain { get; }
+    // public BezierViewModel BezierViewModel { get; }
 
+    public ObservableCollection<BezierPolygonViewModel> Polygons { get; }
+
+    public BezierPolygonViewModel? SelectedPolygon { get; set => SetProperty(ref field, value); }
+    
     public ObservableCollection<IDrawableObject> Drawables { get; } = [];
     
     public IndividualPointsViewModel IndividualPoints { get; } = new();
 
-    public BezierViewModel BezierViewModel { get; }
+    
     
     [RelayCommand]
     private void Load()
     {
-        try
-        {
-            var path = Path.Combine("Resources", "Curve_1.obj");
-            if (!File.Exists(path))
-            {
-                var appDir = AppDomain.CurrentDomain.BaseDirectory;
-                path = Path.Combine(appDir, "Resources", "Curve_1.obj");
-            }
+        Polygons.FirstOrDefault()?.Load();
 
-            if (!File.Exists(path))
-            {
-                // Fallback default points if file not found
-                PolygonTrain.SetPoints([
-                    new Point2D(0.0f, 5.0f),
-                    new Point2D(5.0f, 5.0f),
-                    new Point2D(5.0f, -5.0f),
-                    new Point2D(0.0f, -5.0f)
-                ]);
-                return;
-            }
-
-            var obj = ObjLoader.Load(path);
-            if (obj.Faces.Length > 0)
-            {
-                var facePoints = obj.GetFacePoints(0).ToList();
-                PolygonTrain.SetPoints(facePoints);
-            }
-            else if (obj.Points.Length > 0)
-            {
-                PolygonTrain.SetPoints(obj.Points);
-            }
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"Failed to load OBJ: {ex.Message}");
-        }
+        // try
+        // {
+        //     var path = Path.Combine("Resources", "Curve_1.obj");
+        //     if (!File.Exists(path))
+        //     {
+        //         var appDir = AppDomain.CurrentDomain.BaseDirectory;
+        //         path = Path.Combine(appDir, "Resources", "Curve_1.obj");
+        //     }
+        //
+        //     if (!File.Exists(path))
+        //     {
+        //         // Fallback default points if file not found
+        //         PolygonTrain.SetPoints([
+        //             new Point2D(0.0f, 5.0f),
+        //             new Point2D(5.0f, 5.0f),
+        //             new Point2D(5.0f, -5.0f),
+        //             new Point2D(0.0f, -5.0f)
+        //         ]);
+        //         return;
+        //     }
+        //
+        //     var obj = ObjLoader.Load(path);
+        //     if (obj.Faces.Length > 0)
+        //     {
+        //         var facePoints = obj.GetFacePoints(0).ToList();
+        //         PolygonTrain.SetPoints(facePoints);
+        //     }
+        //     else if (obj.Points.Length > 0)
+        //     {
+        //         PolygonTrain.SetPoints(obj.Points);
+        //     }
+        // }
+        // catch (Exception ex)
+        // {
+        //     System.Diagnostics.Debug.WriteLine($"Failed to load OBJ: {ex.Message}");
+        // }
     }
 
     [RelayCommand]
     private void AddPoint()
     {
-        PolygonTrain.AddPoint();
+        // PolygonTrain.AddPoint();
     }
 
     [RelayCommand]
     private void RemovePoint()
     {
-        PolygonTrain.RemovePoint(null);
+        // PolygonTrain.RemovePoint(null);
     }
 
     [RelayCommand]
     private void Clear()
     {
-        PolygonTrain.Clear();
+        // PolygonTrain.Clear();
     }
 
     [RelayCommand]
@@ -124,6 +135,32 @@ public partial class MainWindowViewModel : ObservableObject
         CanvasTransform += v;
     }
 
+    [RelayCommand]
+    public void CenterObject(BezierPolygonViewModel? viewModel)
+    {
+        if ((viewModel ?? SelectedPolygon) is not { } p) 
+            return;
+        
+        var objCenter = p.GetCenter();
+        CanvasTransform = _canvasResolution / new Vector2D(2) - (objCenter.ToVector() * _canvasScale.ToVector());
+    }
+
+    [RelayCommand]
+    public void AddPolygon()
+    {
+        Polygons.Add(new BezierPolygonViewModel());
+    }
+
+    [RelayCommand]
+    public void RemovePolygon(BezierPolygonViewModel? viewModel)
+    {
+        if ((viewModel ?? SelectedPolygon) is not {} p)
+            return;
+        
+        Polygons.Remove(p);
+    }
+    
+    
     public void Zoom(Point2D center, float factor)
     {
         var newScaleX = _canvasScale.X * factor;
@@ -144,13 +181,6 @@ public partial class MainWindowViewModel : ObservableObject
     {
         Zoom(_canvasResolution / new Vector2D(2), factor);
     }
-
-    [RelayCommand]
-    public void CenterObject()
-    {
-        var objCenter = PolygonTrain.ToPolygonTrain().GetCenter();
-        CanvasTransform = _canvasResolution / new Vector2D(2) - (objCenter.ToVector() * _canvasScale.ToVector());
-    }
     
     
     private void RebuildAllDrawables()
@@ -168,8 +198,19 @@ public partial class MainWindowViewModel : ObservableObject
         ]));
         
         // Active polygon drawables
-        Drawables.Add(PolygonTrain.DrawableCollection);
+        foreach (var bezierPolygonViewModel in Polygons)
+            Drawables.Add(bezierPolygonViewModel.Drawables);
         Drawables.Add(IndividualPoints.DrawableCollection);
-        Drawables.Add(BezierViewModel.DrawableCollection);
+    }
+    
+    private void Polygons_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        switch (e.Action)
+        {
+            case NotifyCollectionChangedAction.Remove:
+            case NotifyCollectionChangedAction.Add:
+                RebuildAllDrawables();
+                break;
+        }
     }
 }

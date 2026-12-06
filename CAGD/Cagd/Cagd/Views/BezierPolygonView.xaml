@@ -1,0 +1,48 @@
+﻿<UserControl x:Class="Cagd.Views.BezierPolygonView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:Cagd.Views"
+             d:DataContext="{d:DesignInstance viewModels:BezierPolygonViewModel}"
+             xmlns:dd="urn:gong-wpf-dragdrop"
+             xmlns:viewModels="clr-namespace:Cagd.ViewModels"
+             mc:Ignorable="d"
+             d:DesignHeight="300" d:DesignWidth="300">
+    
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Actions Toolbar -->
+        <WrapPanel Grid.Row="1" Margin="0,0,0,12">
+            <Button Content="Load OBJ" Command="{Binding LoadCommand}" Margin="0,0,6,6" Padding="10,4"/>
+            <Button Content="+ Point" Command="{Binding AddPointCommand}" Margin="0,0,6,6" Padding="10,4"/>
+            <Button Content="- Point" Command="{Binding RemovePointCommand}" Margin="0,0,6,6" Padding="10,4"/>
+            <Button Content="Clear" Command="{Binding ClearCommand}" Margin="0,0,6,6" Padding="10,4"/>
+        </WrapPanel>
+
+        <!-- Points List -->
+        <GroupBox Grid.Row="2" Header="Control Points" Padding="4">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding PolygonTrain.Points}"
+                              dd:DragDrop.IsDragSource="True"
+                              dd:DragDrop.IsDropTarget="True">
+                </ItemsControl>
+            </ScrollViewer>
+        </GroupBox>
+
+        <ContentControl Grid.Row="3" Content="{Binding DeCasteljau}"/>
+        
+        <!-- Footer / Status Info -->
+        <StackPanel Grid.Row="5" Margin="0,10,0,0">
+            <TextBlock Text="{Binding PolygonTrain.Count, StringFormat='Total Vertices: {0}'}" FontSize="12" Foreground="#666"/>
+        </StackPanel>
+    </Grid>
+</UserControl>

@@ -1,9 +1,12 @@
+using System.Collections;
 using System.Collections.ObjectModel;
+using System.Runtime.CompilerServices;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Cagd;
 
-public class DrawableCollection : ObservableObject, IDrawableObject
+[CollectionBuilder(typeof(Builder), nameof(Builder.Create))]
+public class DrawableCollection : ObservableObject, IDrawableObject, IEnumerable<IDrawableObject>
 {
     private Point2D _position = Point2D.Zero;
     private ObservableCollection<IDrawableObject> _drawables = [];
@@ -15,6 +18,11 @@ public class DrawableCollection : ObservableObject, IDrawableObject
     public DrawableCollection(IEnumerable<IDrawableObject> drawables)
     {
         _drawables = new ObservableCollection<IDrawableObject>(drawables);
+    }
+    
+    public DrawableCollection(ReadOnlySpan<IDrawableObject> drawables)
+    {
+        _drawables = new ObservableCollection<IDrawableObject>(drawables.ToArray());
     }
 
     public Point2D Position
@@ -35,4 +43,12 @@ public class DrawableCollection : ObservableObject, IDrawableObject
     {
         Drawables = new ObservableCollection<IDrawableObject>(drawables);
     }
+
+    public static class Builder
+    {
+        public static DrawableCollection Create(ReadOnlySpan<IDrawableObject> items) => new(items);
+    }
+
+    public IEnumerator<IDrawableObject> GetEnumerator() => _drawables.GetEnumerator();
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 }

@@ -2,7 +2,7 @@
 
 namespace Task2;
 
-public class BitVector
+public class BitVector : IBitVector, IBitVectorCreator
 {
     private const int BlockSize = 32;
     private List<(uint Bits, int CumulativeCount)> _bits = [];
@@ -155,5 +155,29 @@ public class BitVector
             yield return (bitBlock, cumulativeCount);
         }
     }
-    
-}
+
+    public static IBitVector Create(IBitVector bitVector)
+    {
+        return new BitVector(ToBlocks(bitVector));
+    }
+
+    public static IEnumerable<uint> ToBlocks(IBitVector bitVector)
+    {
+        uint block = 0;
+        var index = 0;
+
+        while (index < bitVector.Length)
+        {
+            for (var i = 0; i < 32; i++)
+            {
+                var i1 = index + i;
+                if (i1 >= bitVector.Length)
+                    break;
+
+                block |= (uint)(bitVector.Access(i1) ? 1 : 0) << i;
+            }
+            index += 32;
+            yield return block;
+        }
+    }
+ }

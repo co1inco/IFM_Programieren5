@@ -18,8 +18,10 @@ public class GrowingBitVector : IBitVector
         _bits[index] |= (uint)((value ? 1 : 0) << byteIndex);
         _currentSize++;
     }
-    
-    
+
+
+    public int Length => _currentSize;
+
     public bool Access(int index)
     {
         var (ii, bi) = GetAddress(_currentSize);

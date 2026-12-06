@@ -6,9 +6,11 @@
         xmlns:local="clr-namespace:Cagd"
         xmlns:b="http://schemas.microsoft.com/xaml/behaviors"
         xmlns:dd="urn:gong-wpf-dragdrop"
+        xmlns:viewModels="clr-namespace:Cagd.ViewModels"
+        xmlns:views="clr-namespace:Cagd.Views"
         d:DataContext="{d:DesignInstance local:MainWindowViewModel}"
         mc:Ignorable="d"
-        Title="CAGD - Polygon Train &amp; Curves" Height="600" Width="950">
+        Title="CAGD - Polygon Train &amp; Curves" Height="600" Width="1200">
 
     <b:Interaction.Triggers>
         <b:EventTrigger EventName="Loaded">
@@ -22,12 +24,18 @@
                 <ResourceDictionary Source="Views/DrawableResources.xaml"/>
                 <ResourceDictionary Source="Views/ControlResources.xaml"/>
             </ResourceDictionary.MergedDictionaries>
+            
+            
+            <DataTemplate DataType="{x:Type viewModels:BezierPolygonViewModel}">
+                <views:BezierPolygonView></views:BezierPolygonView>
+            </DataTemplate>
+            
         </ResourceDictionary>
-        
     </Window.Resources>
     
     <Grid>
         <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="280"/>
             <ColumnDefinition Width="280"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
@@ -38,39 +46,40 @@
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
                 <!-- Header -->
                 <StackPanel Grid.Row="0" Margin="0,0,0,12">
-                    <TextBlock Text="Polygon Train" FontSize="18" FontWeight="Bold" Foreground="#222"/>
-                    <TextBlock Text="Edit control points in real-time" FontSize="12" Foreground="#666" Margin="0,2,0,0"/>
+                    <TextBlock Text="Polygons" FontSize="18" FontWeight="Bold" Foreground="#222"/>
+                    <!-- <TextBlock Text="Edit control points in real-time" FontSize="12" Foreground="#666" Margin="0,2,0,0"/> -->
                 </StackPanel>
 
                 <!-- Actions Toolbar -->
                 <WrapPanel Grid.Row="1" Margin="0,0,0,12">
-                    <Button Content="Load OBJ" Command="{Binding LoadCommand}" Margin="0,0,6,6" Padding="10,4"/>
-                    <Button Content="+ Point" Command="{Binding AddPointCommand}" Margin="0,0,6,6" Padding="10,4"/>
-                    <Button Content="- Point" Command="{Binding RemovePointCommand}" Margin="0,0,6,6" Padding="10,4"/>
-                    <Button Content="Clear" Command="{Binding ClearCommand}" Margin="0,0,6,6" Padding="10,4"/>
                     <Button Content="Reset View" Command="{Binding ResetViewCommand}" Margin="0,0,6,6" Padding="10,4"/>
                     <Button Content="Center Object" Command="{Binding CenterObjectCommand}" Margin="0,0,6,6" Padding="10,4"/>
                 </WrapPanel>
 
+                <WrapPanel Grid.Row="2" Margin="0,0,0,12">
+                    <Button Content="Add polygon" Command="{Binding AddPolygonCommand}" Margin="0,0,6,6" Padding="10,4"/>
+                    <Button Content="Remove polygon" Command="{Binding RemovePolygonCommand}" Margin="0,0,6,6" Padding="10,4"/>
+                </WrapPanel>
+                
+                <ListBox Grid.Row="3" Margin="0, 0, 0, 12" 
+                         ItemsSource="{Binding Polygons}"
+                         SelectedItem="{Binding SelectedPolygon}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="Polygon"/>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                
                 <!-- Points List -->
-                <GroupBox Grid.Row="2" Header="Control Points" Padding="4">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <ItemsControl ItemsSource="{Binding PolygonTrain.Points}"
-                                      dd:DragDrop.IsDragSource="True"
-                                      dd:DragDrop.IsDropTarget="True">
-                        </ItemsControl>
-                    </ScrollViewer>
-                </GroupBox>
-
-                <ContentControl Grid.Row="3" Content="{Binding BezierViewModel}"/>
                 <ContentControl Grid.Row="4" Content="{Binding IndividualPoints}"/>
                 
                 <!-- Footer / Status Info -->
@@ -80,8 +89,21 @@
             </Grid>
         </Border>
         
+        <Border Grid.Column="1" Background="#F4F4F6" BorderBrush="#DDDDDE" BorderThickness="0,0,1,0">
+            <Grid Margin="12" RowDefinitions="auto,*" >
+                <!-- Header -->
+                <StackPanel Grid.Row="0" Margin="0,0,0,12">
+                    <TextBlock Text="Polygon Train" FontSize="18" FontWeight="Bold" Foreground="#222"/>
+                    <TextBlock Text="Edit control points in real-time" FontSize="12" Foreground="#666" Margin="0,2,0,0"/>
+                </StackPanel>
+                
+                <ContentControl Grid.Row="1" Content="{Binding SelectedPolygon}"/>
+            </Grid>
+            
+        </Border>
+        
         <!-- Right Viewport: Canvas -->
-        <Border Grid.Column="1" Background="Transparent"
+        <Border Grid.Column="2" Background="Transparent"
                 ClipToBounds="True"
                 MouseLeftButtonDown="CanvasViewport_OnMouseLeftButtonDown"
                 MouseMove="CanvasViewport_OnMouseMove"
