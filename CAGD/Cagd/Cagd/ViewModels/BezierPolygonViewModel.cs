@@ -7,10 +7,16 @@ namespace Cagd.ViewModels;
 public partial class BezierPolygonViewModel : ObservableObject
 {
 
+    public BezierPolygonViewModel(PolygonTrain train, Point2D? position = null) : this()
+    {
+        PolygonTrain.LoadFrom(train);
+        Position.Position = position ?? Point2D.Zero;
+    }
+    
     public BezierPolygonViewModel()
     {
         PolygonTrain = new PolygonTrainViewModel();
-        DeCasteljau = new();
+        DeCasteljau = new BezierViewModel(this);
         PolygonTrain.OnTrainChanged += (sender, train) => DeCasteljau.FromPolygonTrain(train);
 
         Drawables =

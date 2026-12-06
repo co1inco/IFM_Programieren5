@@ -2,12 +2,16 @@
 using Cagd.Helper;
 using CommunityToolkit.Mvvm.ComponentModel;
 using System.Linq;
+using Cagd.Messages;
 using Cagd.Models;
+using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
 
 namespace Cagd;
 
 public partial class BezierViewModel : ObservableObject, IBezierViewModel
 {
+    private readonly object _owner;
     private PolygonTrain? _polygonTrain;
     
     /// <summary>
@@ -21,8 +25,9 @@ public partial class BezierViewModel : ObservableObject, IBezierViewModel
     private readonly DrawableCollection _curve = new();
     
     
-    public BezierViewModel()
+    public BezierViewModel(object owner)
     {
+        _owner = owner;
         // DrawableCollection.Drawables.Add(_pointCollection);
         // DrawableCollection.Drawables.Add(_lineCollection);
     }
@@ -63,6 +68,7 @@ public partial class BezierViewModel : ObservableObject, IBezierViewModel
             if (SetProperty(ref field, value))
             {
                 UpdatePoints();
+                SplitCurveCommand.NotifyCanExecuteChanged();
             }
         }
     } = 0.5f;
@@ -80,6 +86,21 @@ public partial class BezierViewModel : ObservableObject, IBezierViewModel
 
     public DrawableCollection DrawableCollection { get; } = new();
 
+    public bool CanSplit => true; /*CurveParameter is > 0 and < 1;*/
+    
+    [RelayCommand(CanExecute = nameof(CanSplit))]
+    private void SplitCurve()
+    {
+        if (_polygonTrain is null)
+            return;
+        
+        var a = (IReadOnlyList<Point2D>)_polygonTrain.BezierSlice(0, CurveParameter);
+        var b = (IReadOnlyList<Point2D>)_polygonTrain.BezierSlice(CurveParameter, 1);
+        
+        App.Current.Messenger.Send(new SplitCurveMessage(a, b, _owner));
+    }
+    
+    
 
     public void FromPolygonTrain(PolygonTrain polygonTrain)
     {

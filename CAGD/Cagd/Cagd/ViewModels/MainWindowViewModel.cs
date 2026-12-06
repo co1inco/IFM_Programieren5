@@ -4,13 +4,15 @@ using System.IO;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
+using Cagd.Messages;
 using Cagd.ViewModels;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
 
 namespace Cagd;
 
-public partial class MainWindowViewModel : ObservableObject
+public partial class MainWindowViewModel : ObservableObject, IRecipient<SplitCurveMessage>
 {
     private Point2D _canvasResolution = new(20, 20);
     private Point2D _canvasTransform = new(10, 10);
@@ -18,7 +20,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     public MainWindowViewModel()
     {
-        
+        App.Current.Messenger.RegisterAll(this);
         Polygons =
         [
             new BezierPolygonViewModel()
@@ -212,5 +214,18 @@ public partial class MainWindowViewModel : ObservableObject
                 RebuildAllDrawables();
                 break;
         }
+    }
+
+    public void Receive(SplitCurveMessage message)
+    {
+        Point2D offset = Point2D.Zero;
+        if (message.Source is BezierPolygonViewModel vm)
+        {
+            offset = vm.Position.Position;
+            Polygons.Remove(vm);
+        }
+        
+        Polygons.Add(new BezierPolygonViewModel(new PolygonTrain(message.LeftPoints), offset));
+        Polygons.Add(new BezierPolygonViewModel(new PolygonTrain(message.RightPoints), offset));
     }
 }
