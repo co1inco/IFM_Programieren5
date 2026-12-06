@@ -2,6 +2,7 @@
 using Cagd.Helper;
 using CommunityToolkit.Mvvm.ComponentModel;
 using System.Linq;
+using Cagd.Models;
 
 namespace Cagd;
 
@@ -110,12 +111,11 @@ public partial class BezierViewModel : ObservableObject, IBezierViewModel
         int sampleResolution = 100;
         _curve.Drawables.Clear();
 
-        var points = _polygonTrain.Vertices.ToArray();
         var step = (max - min) / sampleResolution;
-        var previousPoint = SampleBezierPoint(points, min);
+        var previousPoint = _polygonTrain.BezierPoint(min);
         for (float t = min + step; t <= max; t += step)
         {
-            var point = SampleBezierPoint(points, t);
+            var point = _polygonTrain.BezierPoint(t);
             var drawable = new DrawableLine(previousPoint, point) { Color = Brushes.Blue };
             _curve.Drawables.Add(drawable);
             previousPoint = point;
@@ -198,22 +198,6 @@ public partial class BezierViewModel : ObservableObject, IBezierViewModel
                 points.Skip(controlPointCount).ToArray(), 
                 lines[(controlPointCount - 1)..]);
         }
-    }
-
-
-    private Point2D SampleBezierPoint(Point2D[] points, float curveParameter)
-    {
-        if (points.Length == 0) return new Point2D(0, 0);
-
-        while (points.Length > 1)
-        {
-            points = points
-                .Offset()
-                .Select(x => (x.Item1 * curveParameter + x.Item2 * (1 - curveParameter)).ToPoint())
-                .ToArray();
-        }
-        
-        return points[0];
     }
     
 }

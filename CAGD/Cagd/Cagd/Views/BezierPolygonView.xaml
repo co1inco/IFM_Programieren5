@@ -20,6 +20,10 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
+        <ContentControl Grid.Row="0" 
+                        Content="{Binding Position}"
+                        Margin="0 0 0 12"/>
+        
         <!-- Actions Toolbar -->
         <WrapPanel Grid.Row="1" Margin="0,0,0,12">
             <Button Content="Load OBJ" Command="{Binding LoadCommand}" Margin="0,0,6,6" Padding="10,4"/>
