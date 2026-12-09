@@ -1,7 +1,8 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:cagd="clr-namespace:Cagd"
-                    xmlns:views="clr-namespace:Cagd.Views">
+                    xmlns:views="clr-namespace:Cagd.Views"
+                    xmlns:viewModels="clr-namespace:Cagd.ViewModels">
     
     <DataTemplate DataType="{x:Type cagd:ControlPointViewModel}">
         <views:ControlPointView/>
@@ -11,8 +12,12 @@
         <views:IndividualPointsView/>
     </DataTemplate>
     
-    <DataTemplate DataType="{x:Type cagd:BezierViewModel}">
-        <views:BezieView/>
+    <DataTemplate DataType="{x:Type cagd:DeCasteljauViewModel}">
+        <views:DeCasteljauView/>
     </DataTemplate>
 
+    <DataTemplate DataType="{x:Type viewModels:BezierCurveViewModel}">
+        <views:BezierView/>
+    </DataTemplate>
+    
 </ResourceDictionary>

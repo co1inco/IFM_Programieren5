@@ -16,13 +16,20 @@ public partial class BezierPolygonViewModel : ObservableObject
     public BezierPolygonViewModel()
     {
         PolygonTrain = new PolygonTrainViewModel();
-        DeCasteljau = new BezierViewModel(this);
-        PolygonTrain.OnTrainChanged += (sender, train) => DeCasteljau.FromPolygonTrain(train);
+        DeCasteljau = new DeCasteljauViewModel(this);
+        Bezier = new BezierCurveViewModel();
+        
+        PolygonTrain.OnTrainChanged += (sender, train) =>
+        {
+            DeCasteljau.FromPolygonTrain(train);
+            Bezier.UpdatePolygon(train);
+        };
 
         Drawables =
         [
             PolygonTrain.DrawableCollection,
-            DeCasteljau.DrawableCollection
+            DeCasteljau.DrawableCollection,
+            Bezier.Drawable
         ];
         
         Position = new ControlPointViewModel(0, 0);
@@ -34,7 +41,9 @@ public partial class BezierPolygonViewModel : ObservableObject
     
     public PolygonTrainViewModel PolygonTrain { get; }
     
-    public BezierViewModel DeCasteljau { get; }
+    public DeCasteljauViewModel DeCasteljau { get; }
+    
+    public BezierCurveViewModel Bezier { get; }
     
     public ControlPointViewModel Position { get; }
     

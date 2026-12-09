@@ -2,9 +2,9 @@
 
 namespace Cagd.Views;
 
-public partial class BezieView : UserControl
+public partial class DeCasteljauView : UserControl
 {
-    public BezieView()
+    public DeCasteljauView()
     {
         InitializeComponent();
     }

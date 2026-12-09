@@ -42,7 +42,11 @@
             </ScrollViewer>
         </GroupBox>
 
-        <ContentControl Grid.Row="3" Content="{Binding DeCasteljau}"/>
+        <StackPanel Grid.Row="3">
+            <ContentControl Content="{Binding Bezier}"/>
+            <ContentControl Content="{Binding DeCasteljau}"/>    
+        </StackPanel>
+        
         
         <!-- Footer / Status Info -->
         <StackPanel Grid.Row="5" Margin="0,10,0,0">

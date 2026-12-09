@@ -3,13 +3,12 @@ using Cagd.Helper;
 using CommunityToolkit.Mvvm.ComponentModel;
 using System.Linq;
 using Cagd.Messages;
-using Cagd.Models;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 
 namespace Cagd;
 
-public partial class BezierViewModel : ObservableObject, IBezierViewModel
+public partial class DeCasteljauViewModel : ObservableObject, IBezierViewModel
 {
     private readonly object _owner;
     private PolygonTrain? _polygonTrain;
@@ -22,10 +21,10 @@ public partial class BezierViewModel : ObservableObject, IBezierViewModel
     private readonly List<DrawableLine> _lines = new();
     private readonly DrawableCollection _lineCollection = new();
 
-    private readonly DrawableCollection _curve = new();
+    // private readonly DrawableCollection _curve = new();
     
     
-    public BezierViewModel(object owner)
+    public DeCasteljauViewModel(object owner)
     {
         _owner = owner;
         // DrawableCollection.Drawables.Add(_pointCollection);
@@ -45,14 +44,14 @@ public partial class BezierViewModel : ObservableObject, IBezierViewModel
                         DrawableCollection.Drawables.Add(_lineCollection);
                     if (!DrawableCollection.Drawables.Contains(_pointCollection))
                         DrawableCollection.Drawables.Add(_pointCollection);
-                    if (!DrawableCollection.Drawables.Contains(_curve))
-                        DrawableCollection.Drawables.Add(_curve);
+                    // if (!DrawableCollection.Drawables.Contains(_curve))
+                    //     DrawableCollection.Drawables.Add(_curve);
                 }
                 else
                 {
                     DrawableCollection.Drawables.Remove(_pointCollection);
                     DrawableCollection.Drawables.Remove(_lineCollection);
-                    DrawableCollection.Drawables.Remove(_curve);
+                    // DrawableCollection.Drawables.Remove(_curve);
                 }
             }
         }
@@ -130,7 +129,7 @@ public partial class BezierViewModel : ObservableObject, IBezierViewModel
         float min = -1.0f;
         float max = 2.0f;
         int sampleResolution = 100;
-        _curve.Drawables.Clear();
+        // _curve.Drawables.Clear();
 
         var step = (max - min) / sampleResolution;
         var previousPoint = _polygonTrain.BezierPoint(min);
@@ -138,11 +137,15 @@ public partial class BezierViewModel : ObservableObject, IBezierViewModel
         {
             var point = _polygonTrain.BezierPoint(t);
             var drawable = new DrawableLine(previousPoint, point) { Color = Brushes.Blue };
-            _curve.Drawables.Add(drawable);
+            // _curve.Drawables.Add(drawable);
             previousPoint = point;
         }
     }
 
+    /// <summary>
+    /// Visualizes the DeCasteljau algorithm
+    /// </summary>
+    /// <param name="points"></param>
     private void CreateBezierPoints(IEnumerable<Point2D> points)
     {
 

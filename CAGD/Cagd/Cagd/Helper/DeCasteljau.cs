@@ -1,8 +1,6 @@
-﻿using Cagd.Helper;
+﻿namespace Cagd.Helper;
 
-namespace Cagd.Models;
-
-public static class Bezier
+public static class DeCasteljau
 {
 
 
@@ -102,7 +100,17 @@ public static class Bezier
         
         return slicePoints;
     }
-    
-    
+
+    // public static IEnumerable<Point2D> CreateCurve(IEnumerable<Point2D> points, float tMin, float tMax, int resolution)
+    // {
+    //     var increment = (tMax - tMin) / resolution;
+    //     
+    //     for (var i = 0; i < resolution; i++)
+    //     {
+    //         
+    //     }
+    //     
+    //     
+    // }
     
 }

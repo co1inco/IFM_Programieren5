@@ -1,4 +1,4 @@
-﻿using Cagd.Models;
+﻿using Cagd.Helper;
 using Shouldly;
 
 namespace Cagd.Tests;
