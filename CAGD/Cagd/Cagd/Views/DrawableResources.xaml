@@ -1,6 +1,7 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:local="clr-namespace:Cagd">
+                    xmlns:local="clr-namespace:Cagd"
+                    xmlns:helper="clr-namespace:Cagd.Helper">
     
     <Style x:Key="DrawableContainerStyle" TargetType="ContentPresenter">
         <!-- TODO: Binding to unknown. Is there a better way? -->
@@ -21,7 +22,8 @@
     <DataTemplate DataType="{x:Type local:DrawablePoint}">
         <Ellipse Width="{Binding Radius}"
                  Height="{Binding Radius}"
-                 Fill="{Binding Color}">
+                 Fill="{Binding Color}"
+                 helper:ObjectDragger.ObjectDragger="{Binding DragHandler}">
             <Ellipse.RenderTransform>
                 <TranslateTransform X="{Binding OffsetX}" Y="{Binding OffsetY}"/>
             </Ellipse.RenderTransform>

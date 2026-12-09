@@ -1,3 +1,5 @@
+using Cagd;
+
 namespace Cagd.Tests;
 
 [TestClass]

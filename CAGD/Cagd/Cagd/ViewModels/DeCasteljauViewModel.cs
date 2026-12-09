@@ -20,8 +20,6 @@ public partial class DeCasteljauViewModel : ObservableObject, IBezierViewModel
     private readonly DrawableCollection _pointCollection = new();
     private readonly List<DrawableLine> _lines = new();
     private readonly DrawableCollection _lineCollection = new();
-
-    // private readonly DrawableCollection _curve = new();
     
     
     public DeCasteljauViewModel(object owner)
@@ -44,14 +42,11 @@ public partial class DeCasteljauViewModel : ObservableObject, IBezierViewModel
                         DrawableCollection.Drawables.Add(_lineCollection);
                     if (!DrawableCollection.Drawables.Contains(_pointCollection))
                         DrawableCollection.Drawables.Add(_pointCollection);
-                    // if (!DrawableCollection.Drawables.Contains(_curve))
-                    //     DrawableCollection.Drawables.Add(_curve);
                 }
                 else
                 {
                     DrawableCollection.Drawables.Remove(_pointCollection);
                     DrawableCollection.Drawables.Remove(_lineCollection);
-                    // DrawableCollection.Drawables.Remove(_curve);
                 }
             }
         }

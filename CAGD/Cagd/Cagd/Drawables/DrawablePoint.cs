@@ -1,9 +1,11 @@
 using System.Windows.Media;
+using Cagd.Helper;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace Cagd;
 
-public class DrawablePoint : ObservableObject, IDrawableObject
+public partial class DrawablePoint : ObservableObject, IDrawableObject
 {
     private Point2D _position;
     private float _radius;
@@ -25,6 +27,12 @@ public class DrawablePoint : ObservableObject, IDrawableObject
         set => SetProperty(ref _position, value);
     }
 
+    public IObjectDragHandler? DragHandler 
+    {
+        get;
+        set => SetProperty(ref field, value);
+    }
+    
     public float Radius
     {
         get => _radius;
@@ -48,4 +56,11 @@ public class DrawablePoint : ObservableObject, IDrawableObject
 
     public float OffsetX => -Radius / 2f;
     public float OffsetY => -Radius / 2f;
+
+
+    [RelayCommand]
+    private void Move()
+    {
+        
+    }
 }

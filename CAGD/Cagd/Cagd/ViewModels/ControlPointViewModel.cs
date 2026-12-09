@@ -1,4 +1,5 @@
 using System.Windows.Media;
+using Cagd.Helper;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -22,6 +23,7 @@ public partial class ControlPointViewModel : ObservableObject
 
         _baseColor = brush ?? Brushes.Red;
         DrawablePoint = DrawablePoint.FromCenter(Position, radius, _baseColor);
+        DrawablePoint.DragHandler = new ObjectDragHandler(OnPointMoved);
     }
 
     public ControlPointViewModel(Point2D point, int index = 0, float radius = 0.5f, Brush? brush = null)
@@ -112,5 +114,9 @@ public partial class ControlPointViewModel : ObservableObject
         DrawablePoint.Position = Position;
         PositionChanged?.Invoke(this, Position);
     }
-    
+
+    private void OnPointMoved(Vector2D translation)
+    {
+        Position = Position + translation;
+    }
 }
