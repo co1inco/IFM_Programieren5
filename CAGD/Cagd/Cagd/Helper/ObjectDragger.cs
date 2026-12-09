@@ -1,6 +1,8 @@
 ﻿using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Media3D;
 
 namespace Cagd.Helper;
 
@@ -141,13 +143,33 @@ public class ObjectDragger
 
         private Point GetPosition(UIElement element, MouseEventArgs e)
         {
-            var parent = VisualTreeHelper.GetParent(element);
-            if (parent is IInputElement ie)
+            var referenceElement = FindAncestor<Canvas>(element)
+                                   ?? FindAncestor<Panel>(element)
+                                   ?? VisualTreeHelper.GetParent(element) as IInputElement;
+
+            if (referenceElement is IInputElement ie)
                 return e.GetPosition(ie);
-            throw new InvalidOperationException("Parent is not an IInputElement");
+
+            throw new InvalidOperationException("No suitable coordinate container found in visual tree");
         }
-        
+
+        private static T? FindAncestor<T>(DependencyObject? current) where T : DependencyObject
+        {
+            while (current != null)
+            {
+                if (current is Visual or Visual3D)
+                {
+                    current = VisualTreeHelper.GetParent(current);
+                }
+                else
+                {
+                    current = LogicalTreeHelper.GetParent(current);
+                }
+
+                if (current is T match)
+                    return match;
+            }
+            return null;
+        }
     }
-    
-    
 }
