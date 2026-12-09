@@ -96,7 +96,23 @@ public class BezierCurveViewModel : ObservableObject
 
     public void BuildBernstein(float min, float max, int resolution)
     {
-        
+        if (_polygonTrain is null)
+            return;
+
+        var step = (max - min) / resolution;
+        var previousPoint = _polygonTrain.Vertices.BernsteinPoint(min);
+        for (float t = min + step; t <= max; t += step)
+        {
+            var point = _polygonTrain.Vertices.BernsteinPoint(t);
+            var drawable = new DrawableLine(previousPoint, point)
+            {
+                // Color = Brushes.Blue
+                // Color = SelectBrush()
+                Color = Brush
+            };
+            _curve.Drawables.Add(drawable);
+            previousPoint = point;
+        }
     }
     
     private static Brush SelectBrush()

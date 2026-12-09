@@ -20,11 +20,12 @@ public partial class MainWindowViewModel : ObservableObject, IRecipient<SplitCur
 
     public MainWindowViewModel()
     {
-        App.Current.Messenger.RegisterAll(this);
+        (App.Current?.Messenger ?? WeakReferenceMessenger.Default).RegisterAll(this);
         Polygons =
         [
             new BezierPolygonViewModel()
         ];
+        SelectedPolygon = Polygons.FirstOrDefault();
         Polygons.CollectionChanged += Polygons_CollectionChanged;
         
         // Initialize origin marker and drawables
