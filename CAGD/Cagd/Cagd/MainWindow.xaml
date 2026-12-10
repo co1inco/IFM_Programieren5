@@ -71,7 +71,7 @@
                 
                 <ListBox Grid.Row="3" Margin="0, 0, 0, 12" 
                          ItemsSource="{Binding Polygons}"
-                         SelectedItem="{Binding SelectedPolygon}">
+                         SelectedItem="{Binding SelectedContent}">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="Polygon"/>
@@ -83,12 +83,15 @@
                 <ContentControl Grid.Row="4" Content="{Binding IndividualPoints}"/>
                 
                 <!-- Footer / Status Info -->
-                <StackPanel Grid.Row="5" Margin="0,10,0,0">
-                    <TextBlock Text="{Binding PolygonTrain.Count, StringFormat='Total Vertices: {0}'}" FontSize="12" Foreground="#666"/>
-                </StackPanel>
+                <Button Grid.Row="5" 
+                          Margin="0,10,0,0"
+                          Content="Bernstein graphs"
+                          Command="{Binding EditBernsteinGraphsCommand}"
+                />
             </Grid>
         </Border>
         
+        <!--Polygon tab-->
         <Border Grid.Column="1" Background="#F4F4F6" BorderBrush="#DDDDDE" BorderThickness="0,0,1,0">
             <Grid Margin="12" RowDefinitions="auto,*" >
                 <!-- Header -->
@@ -97,7 +100,7 @@
                     <TextBlock Text="Edit control points in real-time" FontSize="12" Foreground="#666" Margin="0,2,0,0"/>
                 </StackPanel>
                 
-                <ContentControl Grid.Row="1" Content="{Binding SelectedPolygon}"/>
+                <ContentControl Grid.Row="1" Content="{Binding SelectedContent}"/>
             </Grid>
             
         </Border>

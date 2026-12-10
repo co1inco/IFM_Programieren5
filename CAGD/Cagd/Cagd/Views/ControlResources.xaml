@@ -20,4 +20,8 @@
         <views:BezierView/>
     </DataTemplate>
     
+    <DataTemplate DataType="{x:Type viewModels:BernsteinViewModel}">
+        <views:BernsteinGraphView />    
+    </DataTemplate>
+    
 </ResourceDictionary>

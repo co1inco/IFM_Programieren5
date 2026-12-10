@@ -25,7 +25,7 @@ public partial class MainWindowViewModel : ObservableObject, IRecipient<SplitCur
         [
             new BezierPolygonViewModel()
         ];
-        SelectedPolygon = Polygons.FirstOrDefault();
+        SelectedContent = Polygons.FirstOrDefault();
         Polygons.CollectionChanged += Polygons_CollectionChanged;
         
         // Initialize origin marker and drawables
@@ -55,13 +55,13 @@ public partial class MainWindowViewModel : ObservableObject, IRecipient<SplitCur
 
     public ObservableCollection<BezierPolygonViewModel> Polygons { get; }
 
-    public BezierPolygonViewModel? SelectedPolygon { get; set => SetProperty(ref field, value); }
+    public object? SelectedContent { get; set => SetProperty(ref field, value); }
     
     public ObservableCollection<IDrawableObject> Drawables { get; } = [];
     
     public IndividualPointsViewModel IndividualPoints { get; } = new();
 
-    
+    public BernsteinViewModel BernsteinGraphs { get; } = new();    
     
     [RelayCommand]
     private void Load()
@@ -141,11 +141,14 @@ public partial class MainWindowViewModel : ObservableObject, IRecipient<SplitCur
     [RelayCommand]
     public void CenterObject(BezierPolygonViewModel? viewModel = null)
     {
-        if ((viewModel ?? SelectedPolygon) is not { } p) 
+        if ((viewModel ?? SelectedContent) is not { } p) 
             return;
-        
-        var objCenter = p.GetCenter();
-        CanvasTransform = _canvasResolution / new Vector2D(2) - (objCenter.ToVector() * _canvasScale.ToVector());
+
+        if (p is BezierPolygonViewModel b)
+        {
+            var objCenter = b.GetCenter();
+            CanvasTransform = _canvasResolution / new Vector2D(2) - (objCenter.ToVector() * _canvasScale.ToVector());    
+        }
     }
 
     [RelayCommand]
@@ -157,10 +160,19 @@ public partial class MainWindowViewModel : ObservableObject, IRecipient<SplitCur
     [RelayCommand]
     public void RemovePolygon(BezierPolygonViewModel? viewModel)
     {
-        if ((viewModel ?? SelectedPolygon) is not {} p)
+        if ((viewModel ?? SelectedContent) is not {} p)
             return;
-        
-        Polygons.Remove(p);
+
+        if (p is BezierPolygonViewModel b)
+        {
+            Polygons.Remove(b);
+        }
+    }
+
+    [RelayCommand]
+    public void EditBernsteinGraphs()
+    {
+        SelectedContent = BernsteinGraphs;
     }
     
     
@@ -199,11 +211,12 @@ public partial class MainWindowViewModel : ObservableObject, IRecipient<SplitCur
             new DrawableLine(new Point2D(0, 0), new Point2D(2, 0), 0.05f, Brushes.DarkGray),
             new DrawableLine(new Point2D(0, 0), new Point2D(0, 2), 0.05f, Brushes.DarkGray),
         ]));
-        
+                
         // Active polygon drawables
         foreach (var bezierPolygonViewModel in Polygons)
             Drawables.Add(bezierPolygonViewModel.Drawables);
         Drawables.Add(IndividualPoints.DrawableCollection);
+        Drawables.Add(BernsteinGraphs.Drawable);
     }
     
     private void Polygons_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
