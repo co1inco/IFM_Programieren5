@@ -27,8 +27,8 @@ public partial class BezierPolygonViewModel : ObservableObject
 
         Drawables =
         [
-            PolygonTrain.DrawableCollection,
             DeCasteljau.DrawableCollection,
+            PolygonTrain.DrawableCollection,
             Bezier.Drawable
         ];
         

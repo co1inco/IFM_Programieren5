@@ -232,17 +232,17 @@ public partial class PolygonTrainViewModel : ObservableObject
 
         if (Points.Count == 0) return;
 
-        foreach (var controlPointViewModel in Points)
-        {
-            DrawableCollection.Drawables.Add(controlPointViewModel.DrawablePoint);
-        }
-
         // Create line drawables connecting consecutive points
         for (int i = 0; i < Points.Count - 1; i++)
         {
             var line = new DrawableLine(Points[i].Position, Points[i + 1].Position, _lineThickness, _lineBrush);
             _drawableLines.Add(line);
             DrawableCollection.Drawables.Add(line);
+        }
+        
+        foreach (var controlPointViewModel in Points)
+        {
+            DrawableCollection.Drawables.Add(controlPointViewModel.DrawablePoint);
         }
 
         // If closed, add closing line

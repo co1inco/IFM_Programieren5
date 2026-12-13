@@ -55,8 +55,26 @@ public partial class MainWindowViewModel : ObservableObject, IRecipient<SplitCur
 
     public ObservableCollection<BezierPolygonViewModel> Polygons { get; }
 
-    public object? SelectedContent { get; set => SetProperty(ref field, value); }
-    
+    public BezierPolygonViewModel? SelectedContent
+    {
+        get;
+        set
+        {
+            field?.PolygonTrain.OnTrainChanged -= OnPointCountChanged;
+            if (SetProperty(ref field, value))
+            {
+                value?.PolygonTrain.OnTrainChanged += OnPointCountChanged;
+                BernsteinGraphs.Degree = value?.PolygonTrain.Count - 1 ?? 0;
+            }
+        }
+    }
+
+    private void OnPointCountChanged(object? sender, PolygonTrain e)
+    {
+        BernsteinGraphs.Degree = SelectedContent?.PolygonTrain.Count - 1 ?? 0;
+    }
+
+
     public ObservableCollection<IDrawableObject> Drawables { get; } = [];
     
     public IndividualPointsViewModel IndividualPoints { get; } = new();
@@ -67,61 +85,6 @@ public partial class MainWindowViewModel : ObservableObject, IRecipient<SplitCur
     private void Load()
     {
         Polygons.FirstOrDefault()?.Load();
-
-        // try
-        // {
-        //     var path = Path.Combine("Resources", "Curve_1.obj");
-        //     if (!File.Exists(path))
-        //     {
-        //         var appDir = AppDomain.CurrentDomain.BaseDirectory;
-        //         path = Path.Combine(appDir, "Resources", "Curve_1.obj");
-        //     }
-        //
-        //     if (!File.Exists(path))
-        //     {
-        //         // Fallback default points if file not found
-        //         PolygonTrain.SetPoints([
-        //             new Point2D(0.0f, 5.0f),
-        //             new Point2D(5.0f, 5.0f),
-        //             new Point2D(5.0f, -5.0f),
-        //             new Point2D(0.0f, -5.0f)
-        //         ]);
-        //         return;
-        //     }
-        //
-        //     var obj = ObjLoader.Load(path);
-        //     if (obj.Faces.Length > 0)
-        //     {
-        //         var facePoints = obj.GetFacePoints(0).ToList();
-        //         PolygonTrain.SetPoints(facePoints);
-        //     }
-        //     else if (obj.Points.Length > 0)
-        //     {
-        //         PolygonTrain.SetPoints(obj.Points);
-        //     }
-        // }
-        // catch (Exception ex)
-        // {
-        //     System.Diagnostics.Debug.WriteLine($"Failed to load OBJ: {ex.Message}");
-        // }
-    }
-
-    [RelayCommand]
-    private void AddPoint()
-    {
-        // PolygonTrain.AddPoint();
-    }
-
-    [RelayCommand]
-    private void RemovePoint()
-    {
-        // PolygonTrain.RemovePoint(null);
-    }
-
-    [RelayCommand]
-    private void Clear()
-    {
-        // PolygonTrain.Clear();
     }
 
     [RelayCommand]
@@ -172,7 +135,7 @@ public partial class MainWindowViewModel : ObservableObject, IRecipient<SplitCur
     [RelayCommand]
     public void EditBernsteinGraphs()
     {
-        SelectedContent = BernsteinGraphs;
+        // SelectedContent = BernsteinGraphs;
     }
     
     
