@@ -41,6 +41,7 @@
         
     <DataTemplate DataType="{x:Type local:DrawableCollection}">
         <ItemsControl ItemsSource="{Binding Drawables}"
+                      Visibility="{Binding IsVisible, Converter={StaticResource Bool2Vis}}"
                       ItemsPanel="{StaticResource DrawableItemsPanel}"
                       ItemContainerStyle="{StaticResource DrawableContainerStyle}"/>
     </DataTemplate>

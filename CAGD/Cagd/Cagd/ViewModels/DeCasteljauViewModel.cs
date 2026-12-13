@@ -20,13 +20,20 @@ public partial class DeCasteljauViewModel : ObservableObject, IBezierViewModel
     private readonly DrawableCollection _pointCollection = new();
     private readonly List<DrawableLine> _lines = new();
     private readonly DrawableCollection _lineCollection = new();
-    
+    private readonly List<DrawableLine> _helperLines = new();
+    private readonly DrawableCollection _helperLineCollection = new();
     
     public DeCasteljauViewModel(object owner)
     {
         _owner = owner;
         // DrawableCollection.Drawables.Add(_pointCollection);
         // DrawableCollection.Drawables.Add(_lineCollection);
+        
+        DrawableCollection.Drawables.Add(_lineCollection);
+        DrawableCollection.Drawables.Add(_helperLineCollection);
+        DrawableCollection.Drawables.Add(_pointCollection);
+        DrawableCollection.IsVisible = false;
+        _helperLineCollection.IsVisible = false;
     }
     
     public bool ShowSegment
@@ -36,17 +43,21 @@ public partial class DeCasteljauViewModel : ObservableObject, IBezierViewModel
         {
             if (SetProperty(ref field, value))
             {
+                DrawableCollection.IsVisible = value;
                 if (value)
                 {
-                    if (!DrawableCollection.Drawables.Contains(_lineCollection))
-                        DrawableCollection.Drawables.Add(_lineCollection);
-                    if (!DrawableCollection.Drawables.Contains(_pointCollection))
-                        DrawableCollection.Drawables.Add(_pointCollection);
+                    // if (!DrawableCollection.Drawables.Contains(_lineCollection))
+                    //     DrawableCollection.Drawables.Add(_lineCollection);
+                    // if (!DrawableCollection.Drawables.Contains(_helperLineCollection))
+                    //     DrawableCollection.Drawables.Add(_helperLineCollection);
+                    // if (!DrawableCollection.Drawables.Contains(_pointCollection))
+                    //     DrawableCollection.Drawables.Add(_pointCollection);
                 }
                 else
                 {
-                    DrawableCollection.Drawables.Remove(_pointCollection);
-                    DrawableCollection.Drawables.Remove(_lineCollection);
+                    // DrawableCollection.Drawables.Remove(_helperLineCollection);
+                    // DrawableCollection.Drawables.Remove(_pointCollection);
+                    // DrawableCollection.Drawables.Remove(_lineCollection);
                 }
             }
         }
@@ -77,6 +88,16 @@ public partial class DeCasteljauViewModel : ObservableObject, IBezierViewModel
         }
     } = Brushes.Green;
 
+    public Brush ExtensionColor
+    {
+        get;
+        set
+        {
+            if (SetProperty(ref field, value))
+                RebuildDrawables();
+        }
+    } = Brushes.Wheat;
+    
 
     public DrawableCollection DrawableCollection { get; } = new();
 
@@ -109,6 +130,8 @@ public partial class DeCasteljauViewModel : ObservableObject, IBezierViewModel
         _pointCollection.Drawables.Clear();
         _lines.Clear();
         _lineCollection.Drawables.Clear();
+        _helperLines.Clear();
+        _helperLineCollection.Drawables.Clear();
         
         if (_polygonTrain is null || _polygonTrain.Count < 2)
             return;
@@ -141,7 +164,7 @@ public partial class DeCasteljauViewModel : ObservableObject, IBezierViewModel
     /// Visualizes the DeCasteljau algorithm
     /// </summary>
     /// <param name="points"></param>
-    private void CreateBezierPoints(IEnumerable<Point2D> points)
+    private void CreateBezierPoints(IList<Point2D> points)
     {
 
         List<Point2D> newPoints = [];
@@ -169,9 +192,20 @@ public partial class DeCasteljauViewModel : ObservableObject, IBezierViewModel
             _pointCollection.Drawables.Add(line);
         }
         
+        AddExtensionLine(points[0], points[1], newPoints[0]);
+        AddExtensionLine(points[^1], points[^2], newPoints[^1]);
+        
         if (newPoints.Count > 1)
             CreateBezierPoints(newPoints);
         
+    }
+
+    private void AddExtensionLine(Point2D s1, Point2D s2, Point2D p)
+    {
+        var s = ((p - s1).LengthSquared < (p - s2).LengthSquared) ? s1 : s2;
+        var line = new DrawableLine(p, s) { Color = ExtensionColor, Thickness = 0.05f };
+        _helperLines.Add(line);
+        _helperLineCollection.Drawables.Add(line);
     }
     
 
@@ -180,10 +214,24 @@ public partial class DeCasteljauViewModel : ObservableObject, IBezierViewModel
         if (_polygonTrain is null || _polygonTrain.Count < 2)
             return;
         
-        UpdatePoints(_polygonTrain.Vertices.ToArray(), _points.ToArray(), _lines.ToArray());
-    }
+        UpdatePoints(
+            [.. _polygonTrain.Vertices],
+            [.. _points],
+            [.. _lines],
+            [.. _helperLines]
+        );
 
-    private void UpdatePoints(Point2D[] prevPoints, DrawablePoint[] points, Span<DrawableLine> lines)
+        _helperLineCollection.IsVisible = CurveParameter is < 0 or > 1;
+    }   
+
+    /// <summary>
+    /// Update DeCasteljau points and lines
+    /// </summary>
+    /// <param name="prevPoints">The points of the previous iteration / the source polygon points</param>
+    /// <param name="points">The remaining DeCasteljau points</param>
+    /// <param name="lines">The remaining lines</param>
+    /// <param name="extensionLines">The remaining extension lines</param>
+    private void UpdatePoints(Point2D[] prevPoints, DrawablePoint[] points, Span<DrawableLine> lines, Span<DrawableLine> extensionLines)
     {
         // between each point there is a control point -> reducing the number of points by 1
         var controlPointCount = prevPoints.Length - 1;
@@ -197,7 +245,8 @@ public partial class DeCasteljauViewModel : ObservableObject, IBezierViewModel
             var b = prevPoints[i + 1];
             
             // deCasteljau: Calculate in-between point based on the curve parameter (weight)  
-            var point = (prevPoints[i] * CurveParameter + prevPoints[i + 1] * (1 - CurveParameter)).ToPoint();
+            // var point = (a * CurveParameter + b * (1 - CurveParameter)).ToPoint();
+            var point = (a * (1 - CurveParameter) + b * (CurveParameter)).ToPoint();
             points[i].Position = point;
         }
 
@@ -207,6 +256,9 @@ public partial class DeCasteljauViewModel : ObservableObject, IBezierViewModel
             lines[i].P2 = points[i + 1].Position;
         }
 
+        UpdateExtensionLine(extensionLines[0], prevPoints[0], prevPoints[1], points[0].Position);
+        UpdateExtensionLine(extensionLines[1], prevPoints[^1], prevPoints[^2], points[controlPointCount -1].Position);
+        
         if (controlPointCount > 1)
         {
             UpdatePoints(
@@ -215,8 +267,17 @@ public partial class DeCasteljauViewModel : ObservableObject, IBezierViewModel
                     .Select(x => x.Position)
                     .ToArray(),
                 points.Skip(controlPointCount).ToArray(), 
-                lines[(controlPointCount - 1)..]);
+                lines[(controlPointCount - 1)..],
+                extensionLines[2..]
+            );
         }
+    }
+    
+    private void UpdateExtensionLine(DrawableLine line, Point2D s1, Point2D s2, Point2D p)
+    {
+        var s = ((p - s1).LengthSquared < (p - s2).LengthSquared) ? s1 : s2;
+        line.P1 = s;
+        line.P2 = p;
     }
     
 }

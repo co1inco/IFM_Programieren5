@@ -39,6 +39,8 @@ public class DrawableCollection : ObservableObject, IDrawableObject, IEnumerable
         private set => SetProperty(ref _drawables, value);
     }
 
+    public bool IsVisible { get; set => SetProperty(ref field, value); } = true;
+    
     public void SetCollection(IEnumerable<IDrawableObject> drawables)
     {
         Drawables = new ObservableCollection<IDrawableObject>(drawables);
