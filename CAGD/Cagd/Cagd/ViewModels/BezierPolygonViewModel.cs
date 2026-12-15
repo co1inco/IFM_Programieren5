@@ -18,18 +18,21 @@ public partial class BezierPolygonViewModel : ObservableObject
         PolygonTrain = new PolygonTrainViewModel();
         DeCasteljau = new DeCasteljauViewModel(this);
         Bezier = new BezierCurveViewModel();
+        Gradient = new BezierGradientViewModel();
         
         PolygonTrain.OnTrainChanged += (sender, train) =>
         {
             DeCasteljau.FromPolygonTrain(train);
             Bezier.UpdatePolygon(train);
+            Gradient.UpdatePolygon(train);
         };
 
         Drawables =
         [
             DeCasteljau.DrawableCollection,
             PolygonTrain.DrawableCollection,
-            Bezier.Drawable
+            Bezier.Drawable,
+            Gradient.Drawable,
         ];
         
         Position = new ControlPointViewModel(0, 0);
@@ -47,6 +50,7 @@ public partial class BezierPolygonViewModel : ObservableObject
     
     public ControlPointViewModel Position { get; }
     
+    public BezierGradientViewModel Gradient { get; }
     
     
     [RelayCommand]

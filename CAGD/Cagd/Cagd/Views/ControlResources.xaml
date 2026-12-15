@@ -24,4 +24,8 @@
         <views:BernsteinGraphView />    
     </DataTemplate>
     
+    <DataTemplate DataType="{x:Type viewModels:BezierGradientViewModel}">
+        <views:BezierGradientView />    
+    </DataTemplate>
+    
 </ResourceDictionary>

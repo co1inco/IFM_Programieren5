@@ -79,10 +79,10 @@ public class BezierCurveViewModel : ObservableObject
             return;
 
         var step = (max - min) / resolution;
-        var previousPoint = _polygonTrain.BezierPoint(min);
+        var previousPoint = _polygonTrain.DeCasteljauPoint(min);
         for (float t = min + step; t <= max; t += step)
         {
-            var point = _polygonTrain.BezierPoint(t);
+            var point = _polygonTrain.DeCasteljauPoint(t);
             var drawable = new DrawableLine(previousPoint, point)
             {
                 // Color = Brushes.Blue

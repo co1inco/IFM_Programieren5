@@ -76,7 +76,7 @@ public class BernsteinTests
 
         for (float t = 0f; t <= 1.0f; t += 0.05f)
         {
-            var deCasteljauPoint = points.BezierPoint(t);
+            var deCasteljauPoint = points.DeCasteljauPoint(t);
             var bernsteinPoint = points.BernsteinPoint(t);
 
             bernsteinPoint.X.ShouldBe(deCasteljauPoint.X, 0.001);

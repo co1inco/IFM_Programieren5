@@ -45,6 +45,7 @@
         <StackPanel Grid.Row="3">
             <ContentControl Content="{Binding Bezier}"/>
             <ContentControl Content="{Binding DeCasteljau}"/>    
+            <ContentControl Content="{Binding Gradient}"/>
         </StackPanel>
         
         

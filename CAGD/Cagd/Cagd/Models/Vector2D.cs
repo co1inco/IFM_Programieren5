@@ -25,4 +25,6 @@ public record Vector2D(float X, float Y)
     public float Dot(Vector2D b) => X * b.X + Y * b.Y;
     public float LengthSquared => X * X + Y * Y;
     public float Length => MathF.Sqrt(LengthSquared);
+    
+    public Vector2D Normalize() => this / Length;
 }

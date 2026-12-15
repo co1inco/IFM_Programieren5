@@ -4,10 +4,10 @@ public static class DeCasteljau
 {
 
 
-    public static Point2D BezierPoint(this PolygonTrain polygon, float curveParameter) =>
-        BezierPoint(polygon.Vertices, curveParameter);
+    public static Point2D DeCasteljauPoint(this PolygonTrain polygon, float curveParameter) =>
+        DeCasteljauPoint(polygon.Vertices, curveParameter);
 
-    public static Point2D BezierPoint(this IList<Point2D> points, float curveParameter)
+    public static Point2D DeCasteljauPoint(this IList<Point2D> points, float curveParameter)
     {
         if (points.Count == 0) return new Point2D(0, 0);
 
@@ -112,5 +112,24 @@ public static class DeCasteljau
     //     
     //     
     // }
+
+    public static (Point2D A, Point2D B) DeCasteljauGradient(this PolygonTrain polygon, float t) =>
+        DeCasteljauGradient(polygon.Vertices, t);
+    
+    public static (Point2D A, Point2D B) DeCasteljauGradient(this IList<Point2D> points, float t)
+    {
+        if (points.Count == 0) return (Point2D.Zero, Point2D.Zero);
+        if (points.Count == 1) return (Point2D.Zero, points[0]);
+
+        while (points.Count > 2)
+        {
+            points = points
+                .Offset()
+                .Select(x => (x.Item1 * (1 - t) + x.Item2 * (t)).ToPoint())
+                .ToArray();
+        }
+        
+        return (points[0], points[1]);
+    }
     
 }
