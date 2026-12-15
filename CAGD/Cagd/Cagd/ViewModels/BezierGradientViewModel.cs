@@ -107,7 +107,14 @@ public class BezierGradientViewModel : ObservableObject
                 break;
             }
             default:
-                throw new NotImplementedException();
+            {
+                var p = _polygonTrain.BernsteinPoint(ControlParameter);
+                var v = _polygonTrain.BernsteinGradient(ControlParameter);
+                
+                _line.P1 = p;
+                _line.P2 = p + v;
+                break;
+            }
         }
     }
     

@@ -3,6 +3,9 @@
 public static class Bernstein
 {
 
+    public static Point2D BernsteinPoint(this PolygonTrain polygonTrain, float curveParameter) =>
+        BernsteinPoint(polygonTrain.Vertices, curveParameter);
+    
     public static Point2D BernsteinPoint(this IList<Point2D> points, float curveParameter)
     {
         if (points.Count == 0) return Point2D.Zero;
@@ -47,5 +50,29 @@ public static class Bernstein
         var result = 1;
         for (var i = 2; i <= n; i++) result *= i;
         return result;
+    }
+
+    public static Vector2D BernsteinGradient(this PolygonTrain polygonTrain, float t) =>
+        BernsteinGradient(polygonTrain.Vertices, t);
+    
+    public static Vector2D BernsteinGradient(this IList<Point2D> points, float t)
+    {
+        if (points.Count == 0) return Vector2D.Zero;
+
+        Vector2D sum = Vector2D.Zero;
+        var n = points.Count - 1;
+        
+        for (var i = 0; i < points.Count - 1; i++)
+        {
+            // delta bi
+            var delta = points[i + 1] - points[i];
+            
+            // Bi
+            var weight = BernsteinWeight(n - 1, i, t);
+            
+            sum += delta * weight;
+        }
+
+        return sum;
     }
 }
